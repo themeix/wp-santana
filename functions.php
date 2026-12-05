@@ -9,6 +9,10 @@ defined( 'ABSPATH' ) || exit;
 
 define( 'WP_SANTANA_VERSION', wp_get_theme()->get( 'Version' ) );
 
+if ( is_admin() ) {
+	require_once get_template_directory() . '/inc/demo-import.php';
+}
+
 /**
  * Theme setup.
  */
@@ -31,8 +35,37 @@ function wp_santana_enqueue_assets() {
 		array(),
 		WP_SANTANA_VERSION
 	);
+
+	// GSAP (bundled, standard no-charge license: https://gsap.com/standard-license).
+	$gsap_version = '3.15.1';
+	$footer_defer = array(
+		'in_footer' => true,
+		'strategy'  => 'defer',
+	);
+	wp_enqueue_script( 'gsap', get_theme_file_uri( 'assets/js/vendor/gsap.min.js' ), array(), $gsap_version, $footer_defer );
+	wp_enqueue_script( 'gsap-scrolltrigger', get_theme_file_uri( 'assets/js/vendor/ScrollTrigger.min.js' ), array( 'gsap' ), $gsap_version, $footer_defer );
+	wp_enqueue_script( 'gsap-splittext', get_theme_file_uri( 'assets/js/vendor/SplitText.min.js' ), array( 'gsap' ), $gsap_version, $footer_defer );
+	wp_enqueue_script(
+		'wp-santana-motion',
+		get_theme_file_uri( 'assets/js/santana-motion.js' ),
+		array( 'gsap', 'gsap-scrolltrigger', 'gsap-splittext' ),
+		WP_SANTANA_VERSION,
+		$footer_defer
+	);
 }
 add_action( 'wp_enqueue_scripts', 'wp_santana_enqueue_assets' );
+
+/**
+ * Flag <html> for motion before first paint, so animated content doesn't flash.
+ * Skipped for visitors who prefer reduced motion; undone after 3s if the
+ * animation script never loads.
+ */
+function wp_santana_motion_flag() {
+	wp_print_inline_script_tag(
+		"(function(d){if(!window.matchMedia||!matchMedia('(prefers-reduced-motion: no-preference)').matches)return;d.classList.add('santana-motion');setTimeout(function(){if(!window.santanaMotion)d.classList.remove('santana-motion');},3000);})(document.documentElement);"
+	);
+}
+add_action( 'wp_head', 'wp_santana_motion_flag', 1 );
 
 /**
  * Pattern category.

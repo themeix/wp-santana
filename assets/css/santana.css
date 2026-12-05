@@ -783,3 +783,43 @@ ul.grid-journal > li > .article-card { flex: 1; }
 @media (max-width: 640px) { .strip-brand .wp-block-site-logo img { width: 220px; } }
 .santana-footer .f-logo { line-height: 0; }
 .santana-footer .f-logo img { width: 320px; max-width: 100%; height: auto; }
+
+/* ---------- Motion (assets/js/santana-motion.js) ---------- */
+/* Hidden only while the animation script is about to play them in. */
+.santana-motion .santana-hero .wp-block-cover__inner-container,
+.santana-motion .santana-topband .strip-brand,
+.santana-motion .santana-topband .tb-side,
+.santana-motion .santana-nav .wp-block-navigation-item,
+.santana-motion .santana-navbar .nav-cta { visibility: hidden; }
+
+.santana-hero.wp-block-cover,
+.santana-coastal.wp-block-cover,
+.neigh.wp-block-cover { overflow: hidden; }
+.santana-hero .wp-block-cover__image-background,
+.santana-coastal .wp-block-cover__image-background { will-change: transform; }
+
+/* SplitText line masks: room for descenders and italics. */
+.santana-line-mask { padding: 0 .08em .14em; margin: 0 -.08em -.14em; }
+
+.santana-hero .hero-scroll::after { transform: scaleY(var(--cue-scale, 1)); transform-origin: top center; }
+
+.santana-navbar { transition: box-shadow .4s ease, background-color .4s ease; }
+.santana-navbar.is-scrolled { box-shadow: 0 10px 30px -18px rgba(20, 16, 12, .45); }
+
+/* Hover: photos drift closer, cards lift. Uses `scale`/`translate` so it never fights GSAP's `transform`. */
+.listing .listing__ph img,
+.bs-card .bs-card__ph img,
+.article-card .article-card__ph img,
+.neigh .wp-block-cover__image-background { transition: scale 1.2s cubic-bezier(.2, .7, .2, 1); }
+.listing:hover .listing__ph img,
+.bs-card:hover .bs-card__ph img,
+.article-card:hover .article-card__ph img,
+.neigh:hover .wp-block-cover__image-background { scale: 1.05; }
+.listing, .bs-card, .article-card, .story { transition: translate .5s cubic-bezier(.2, .7, .2, 1); }
+.listing:hover, .bs-card:hover, .article-card:hover, .story:hover { translate: 0 -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.listing:hover, .bs-card:hover, .article-card:hover, .story:hover { translate: none; }
+	.listing:hover .listing__ph img, .bs-card:hover .bs-card__ph img,
+	.article-card:hover .article-card__ph img, .neigh:hover .wp-block-cover__image-background { scale: none; }
+}
